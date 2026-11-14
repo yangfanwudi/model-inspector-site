@@ -144,6 +144,8 @@
     }
     .hero-sub { color: var(--dim); font-size: 1.05rem; margin-top: 18px; max-width: 34em; }
     .cta-row { display: flex; gap: 14px; margin-top: 30px; flex-wrap: wrap; }
+.hero-note { color: var(--dim); font-size: .82rem; line-height: 1.7; margin-top: 16px; max-width: 38em; }
+.hero-note code { color: var(--text); }
     .btn {
       display: inline-flex; align-items: center; gap: 9px;
       text-decoration: none; border-radius: 12px; padding: 12px 26px;
@@ -397,6 +399,7 @@
       </a>
       <nav class="site-nav" aria-label="页面导航 / Site navigation">
         <a href="#features"><span data-lang="zh">特性</span><span data-lang="en">Features</span></a>
+        <a href="app/"><span data-lang="zh">在线体验</span><span data-lang="en">Live demo</span></a>
         <a href="#controls"><span data-lang="zh">操作</span><span data-lang="en">Controls</span></a>
         <a href="#quickstart"><span data-lang="zh">快速开始</span><span data-lang="en">Quick Start</span></a>
         <a href="#tech"><span data-lang="zh">技术</span><span data-lang="en">Tech</span></a>
@@ -426,15 +429,19 @@
               <span data-lang="en">An interactive 3D digital-asset and model inspector: industrial three-point lighting, a procedural pedestal, PBR material inspection modes, drag-and-drop <code>.glb / .gltf</code> loading, and one-click 4K transparent-background PNG export — every texture is generated procedurally in code, with zero external assets and full offline availability.</span>
             </p>
             <div class="cta-row">
-              <a class="btn btn-primary" href="#quickstart">
-                <span data-lang="zh">本地运行起来</span>
-                <span data-lang="en">Run It Locally</span>
+              <a class="btn btn-primary" href="app/">
+                <span data-lang="zh">在线打开检视器</span>
+                <span data-lang="en">Open the Inspector</span>
               </a>
-              <a class="btn btn-ghost" href="#features">
-                <span data-lang="zh">看看能做什么</span>
-                <span data-lang="en">See What It Does</span>
+              <a class="btn btn-ghost" href="#quickstart">
+                <span data-lang="zh">本地运行 / 离线版</span>
+                <span data-lang="en">Run Locally / Offline</span>
               </a>
             </div>
+            <p class="hero-note">
+              <span data-lang="zh">在线版与离线单文件为同一构建，无需安装；拖入 <code>.glb / .gltf</code> 即可检视。</span>
+              <span data-lang="en">The online build is the same as the offline single file — no install; drop in a <code>.glb / .gltf</code> to inspect.</span>
+            </p>
             <div class="chip-row">
               <span class="chip"><b>Three.js</b> r170</span>
               <span class="chip"><b>Vite</b> 5</span>
