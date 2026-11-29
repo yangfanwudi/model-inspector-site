@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Model Inspector · 3D 数字资产检视器</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%A6%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --accent: #5ee1ff;
+      --accent-2: #8b7bff;
+      --bg: #05070a;
+      --panel-bg: rgba(15, 18, 26, 0.58);
+      --panel-border: rgba(255, 255, 255, 0.09);
+      --text: #e8ecf2;
+      --text-dim: rgba(232, 236, 242, 0.48);
+      --mono: ui-monospace, "Cascadia Code", Consolas, "JetBrains Mono", monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      font-family: Inter, "SF Pro Display", -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #viewport { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+
+    .glass {
+      background: var(--panel-bg);
+      backdrop-filter: blur(20px) saturate(1.4);
+      -webkit-backdrop-filter: blur(20px) saturate(1.4);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    /* ---------- 顶栏 ---------- */
+    #topbar {
+      position: fixed; top: 14px; left: 14px; right: 14px; z-index: 10;
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 16px;
+    }
+    .logo {
+      width: 28px; height: 28px; border-radius: 8px; flex: none;
+      background: conic-gradient(from 210deg, var(--accent), var(--accent-2), var(--accent));
+      box-shadow: 0 0 18px rgba(94, 225, 255, 0.45);
+    }
+    .title-block { display: flex; flex-direction: column; line-height: 1.25; }
+    .title-block h1 { font-size: 14px; font-weight: 700; letter-spacing: 0.18em; }
+    .title-block .subtitle { font-size: 11px; color: var(--text-dim); letter-spacing: 0.04em; }
+    .spacer { flex: 1; }
+    .hint { font-size: 11px; color: var(--text-dim); }
+    @media (max-width: 900px) { .hint { display: none; } }
+
+    /* ---------- 控制面板 ---------- */
+    #panel {
+      position: fixed; top: 78px; right: 14px; bottom: 14px; width: 302px; z-index: 10;
+      padding: 4px 16px 14px;
+      overflow-y: auto; overflow-x: hidden;
+    }
+    #panel::-webkit-scrollbar { width: 6px; }
+    #panel::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 3px; }
+    .section { padding: 14px 0 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+    .section:last-child { border-bottom: none; }
+    .section h2 {
+      font-size: 10px; font-weight: 600; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--text-dim); margin-bottom: 10px;
+    }
+
+    .btn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .chip {
+      appearance: none; border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text); font-size: 12px; padding: 7px 4px; border-radius: 9px;
+      cursor: pointer; transition: all 0.18s ease; font-family: inherit; white-space: nowrap;
+    }
+    .chip:hover { background: rgba(94, 225, 255, 0.12); border-color: rgba(94, 225, 255, 0.4); }
+    .chip.active {
+      background: linear-gradient(135deg, rgba(94, 225, 255, 0.92), rgba(139, 123, 255, 0.92));
+      color: #04101c; border-color: transparent; font-weight: 600;
+      box-shadow: 0 0 14px rgba(94, 225, 255, 0.35);
+    }
+    #open-file-btn { padding: 7px 14px; }
+
+    .row { display: grid; grid-template-columns: 52px 1fr 44px 26px; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .row:last-child { margin-bottom: 0; }
+    .row.no-color { grid-template-columns: 52px 1fr 44px; }
+    .row label { font-size: 12px; color: var(--text); }
+    .row .val { font-family: var(--mono); font-size: 11px; color: var(--accent); text-align: right; }
+    input[type="range"] { accent-color: var(--accent); width: 100%; cursor: pointer; height: 18px; }
+    input[type="color"] {
+      width: 26px; height: 26px; border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 7px; background: none; padding: 0; cursor: pointer;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
+    input[type="color"]::-webkit-color-swatch { border: none; border-radius: 5px; }
+
+    .switch-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .switch-row .s-label { font-size: 12px; }
+    .switch { position: relative; width: 40px; height: 22px; flex: none; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch .knob {
+      position: absolute; inset: 0; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12); transition: 0.2s; cursor: pointer;
+    }
+    .switch .knob::before {
+      content: ""; position: absolute; width: 16px; height: 16px; border-radius: 50%;
+      top: 3px; left: 3px; background: #fff; transition: 0.2s;
+    }
+    .switch input:checked + .knob { background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+    .switch input:checked + .knob::before { transform: translateX(18px); background: #06121e; }
+
+    .btn-primary {
+      width: 100%; appearance: none; border: none; border-radius: 11px; padding: 11px;
+      font-size: 13px; font-weight: 700; letter-spacing: 0.06em; cursor: pointer;
+      color: #04101c; font-family: inherit;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 4px 22px rgba(94, 225, 255, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(94, 225, 255, 0.5); }
+    .btn-primary:disabled { opacity: 0.55; cursor: wait; transform: none; }
+
+    .info-grid { display: grid; grid-template-columns: auto 1fr; gap: 7px 12px; font-size: 12px; }
+    .info-grid dt { color: var(--text-dim); }
+    .info-grid dd {
+      font-family: var(--mono); font-size: 11px; text-align: right;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .kbd-hint { margin-top: 10px; font-size: 11px; color: var(--text-dim); line-height: 1.8; }
+    .kbd-hint kbd {
+      display: inline-block; padding: 0 5px; margin: 0 1px;
+      border: 1px solid rgba(255, 255, 255, 0.18); border-bottom-width: 2px;
+      border-radius: 5px; font-family: var(--mono); font-size: 10px;
+      background: rgba(255, 255, 255, 0.05); color: var(--text);
+    }
+
+    /* ---------- WebGL 不可用降级 ---------- */
+    #webgl-fallback {
+      position: fixed; inset: 0; z-index: 70;
+      display: none; align-items: center; justify-content: center;
+      background: rgba(4, 6, 10, 0.8);
+    }
+    #webgl-fallback.show { display: flex; }
+    #webgl-fallback .card {
+      max-width: 440px; padding: 28px 32px; text-align: center;
+    }
+    #webgl-fallback .card h2 { font-size: 18px; margin-bottom: 10px; }
+    #webgl-fallback .card p { font-size: 13px; color: var(--text-dim); line-height: 1.8; }
+    #webgl-fallback .card code {
+      display: block; margin-top: 12px; padding: 10px;
+      font-family: var(--mono); font-size: 11px; color: #ffb4b4;
+      background: rgba(255, 80, 80, 0.08); border-radius: 8px;
+      word-break: break-all; user-select: text;
+    }
+
+    /* ---------- 拖拽遮罩 ---------- */
+    #drop-overlay {
+      position: fixed; inset: 12px; z-index: 50; border-radius: 20px;
+      border: 2px dashed rgba(94, 225, 255, 0.65);
+      background: rgba(6, 12, 20, 0.66);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+      opacity: 0; pointer-events: none; transition: opacity 0.18s ease;
+    }
+    #drop-overlay.visible { opacity: 1; }
+    #drop-overlay .icon { font-size: 46px; filter: drop-shadow(0 0 18px rgba(94, 225, 255, 0.6)); }
+    #drop-overlay .big { font-size: 20px; font-weight: 700; letter-spacing: 0.1em; }
+    #drop-overlay .small { font-size: 13px; color: var(--text-dim); }
+
+    /* ---------- Toast / 加载 ---------- */
+    #toast {
+      position: fixed; left: 50%; bottom: 26px; z-index: 60;
+      transform: translateX(-50%) translateY(16px);
+      padding: 10px 18px; border-radius: 12px; font-size: 13px; max-width: 70vw;
+      background: rgba(15, 18, 26, 0.88);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--panel-border);
+      opacity: 0; pointer-events: none; transition: all 0.25s ease;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast.error { border-color: rgba(255, 99, 99, 0.55); color: #ffb4b4; }
+    #toast.ok { border-color: rgba(94, 225, 255, 0.5); color: #bff3ff; }
+
+    #loading {
+      position: fixed; inset: 0; z-index: 55;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(4, 6, 10, 0.45);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    #loading.show { opacity: 1; pointer-events: all; }
+    .spinner {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 3px solid rgba(94, 225, 255, 0.18); border-top-color: var(--accent);
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---------- AI 体检 ---------- */
+    .analysis-controls { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 10px; }
+    .analysis-controls select {
+      appearance: none; border: 1px solid rgba(255,255,255,.12); border-radius: 9px;
+      background: rgba(255,255,255,.05); color: var(--text); font-family: inherit;
+      font-size: 12px; padding: 8px 10px; width: 100%; cursor: pointer;
+    }
+    .analysis-controls .chip { padding: 8px 12px; }
+    .analysis-controls .chip:disabled { opacity: .45; cursor: not-allowed; }
+    .analysis-status { font-size: 12px; line-height: 1.7; color: var(--text-dim); margin: 8px 0; }
+    .analysis-status.error { color: #ffb4b4; }
+    .analysis-status.success { color: #bff3ff; }
+    .analysis-report { font-size: 12px; line-height: 1.7; }
+    .analysis-head { display: flex; gap: 12px; align-items: center; margin: 8px 0 12px; }
+    .analysis-score { font-family: var(--mono); font-size: 24px; color: var(--accent); line-height: 1; }
+    .analysis-score strong { font-size: 30px; }
+    .analysis-score span { font-size: 12px; color: var(--text-dim); }
+    .analysis-meta { font-size: 12px; color: var(--text); line-height: 1.6; }
+    .analysis-muted { color: var(--text-dim); font-size: 11px; }
+    .analysis-metrics { display: grid; grid-template-columns: auto 1fr; gap: 5px 10px; margin: 10px 0 12px; }
+    .analysis-metrics dt { color: var(--text-dim); }
+    .analysis-metrics dd { font-family: var(--mono); font-size: 11px; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .analysis-findings { display: flex; flex-direction: column; gap: 8px; }
+    .analysis-finding { border: 1px solid rgba(255,255,255,.09); border-radius: 10px; padding: 9px 10px; background: rgba(255,255,255,.03); }
+    .analysis-finding.severity-blocker { border-color: rgba(255,99,99,.45); background: rgba(255,99,99,.07); }
+    .analysis-finding.severity-warning { border-color: rgba(255,190,80,.4); background: rgba(255,190,80,.06); }
+    .analysis-finding-head { display: flex; align-items: flex-start; gap: 7px; margin-bottom: 4px; }
+    .analysis-finding-head strong { font-size: 12px; line-height: 1.5; }
+    .analysis-finding p { color: var(--text-dim); font-size: 11px; line-height: 1.7; }
+    .analysis-badge { flex: none; font-size: 10px; padding: 1px 6px; border-radius: 5px; background: rgba(255,255,255,.1); color: var(--text); }
+    .severity-blocker .analysis-badge { background: rgba(255,99,99,.2); color: #ffb4b4; }
+    .severity-warning .analysis-badge { background: rgba(255,190,80,.18); color: #ffd28a; }
+    .analysis-lock { margin-top: 12px; padding: 10px; border: 1px dashed rgba(94,225,255,.35); border-radius: 10px; background: rgba(94,225,255,.05); }
+    .analysis-lock strong { font-size: 12px; color: var(--accent); }
+    .analysis-lock p { font-size: 11px; color: var(--text-dim); line-height: 1.7; margin-top: 4px; }
+    .analysis-error { border: 1px solid rgba(255,99,99,.35); border-radius: 10px; padding: 10px; background: rgba(255,99,99,.06); }
+    .analysis-error h3 { font-size: 12px; margin-bottom: 6px; color: #ffb4b4; }
+    .analysis-error p { font-size: 11px; color: var(--text-dim); line-height: 1.7; }
+    .analysis-warning { color: #ffd28a !important; }
+    .analysis-ok { color: #bff3ff; font-size: 12px; }
+    .analysis-unknown { margin-top: 10px; font-size: 11px; color: var(--text-dim); }
+    .analysis-unknown summary { cursor: pointer; color: var(--text); }
+
+    @media (max-width: 760px) {
+      #panel { top: auto; height: 44vh; width: calc(100vw - 28px); }
+    }
+  </style>
+  <script type="module" crossorigin src="./assets/index-lUho5sO3.js"></script>
+</head>
+<body>
+  <canvas id="viewport"></canvas>
+
+  <header id="topbar" class="glass">
+    <div class="logo"></div>
+    <div class="title-block">
+      <h1>MODEL INSPECTOR</h1>
+      <span class="subtitle">3D 数字资产检视器 · Three.js WebGL</span>
+    </div>
+    <div class="spacer"></div>
+    <span class="hint">将 .glb / .gltf 拖入视口，或</span>
+    <button id="open-file-btn" class="chip">打开模型文件</button>
+  </header>
+
+  <aside id="panel" class="glass">
+    <div class="section">
+      <h2>视角 View</h2>
+      <div class="btn-grid">
+        <button class="chip view-btn" data-view="front">正视</button>
+        <button class="chip view-btn" data-view="side">侧视</button>
+        <button class="chip view-btn" data-view="top">俯视</button>
+        <button class="chip view-btn" data-view="reset">复位</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>材质 Material</h2>
+      <div class="btn-grid">
+        <button class="chip mode-btn active" data-mode="pbr">PBR</button>
+        <button class="chip mode-btn" data-mode="clay">黏土</button>
+        <button class="chip mode-btn" data-mode="wireframe">线框</button>
+        <button class="chip mode-btn" data-mode="normal">法线</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>灯光 Lighting</h2>
+      <div class="row">
+        <label for="key-intensity">主光</label>
+        <input type="range" id="key-intensity" min="0" max="6" step="0.05" value="2.4" />
+        <span class="val" id="key-intensity-val">2.40</span>
+        <input type="color" id="key-color" value="#fff1e0" />
+      </div>
+      <div class="row">
+        <label for="fill-intensity">补光</label>
+        <input type="range" id="fill-intensity" min="0" max="3" step="0.05" value="0.55" />
+        <span class="val" id="fill-intensity-val">0.55</span>
+        <input type="color" id="fill-color" value="#9fc4ff" />
+      </div>
+      <div class="row">
+        <label for="rim-intensity">轮廓光</label>
+        <input type="range" id="rim-intensity" min="0" max="5" step="0.05" value="1.6" />
+        <span class="val" id="rim-intensity-val">1.60</span>
+        <input type="color" id="rim-color" value="#7fd0ff" />
+      </div>
+      <div class="row no-color">
+        <label for="env-intensity">环境</label>
+        <input type="range" id="env-intensity" min="0" max="2" step="0.05" value="0.55" />
+        <span class="val" id="env-intensity-val">0.55</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>转台 Turntable</h2>
+      <div class="row no-color">
+        <label for="turntable-speed">速度</label>
+        <input type="range" id="turntable-speed" min="0" max="2" step="0.05" value="0.4" />
+        <span class="val" id="turntable-speed-val">0.40</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>渲染 Render</h2>
+      <div class="switch-row">
+        <label class="s-label" for="post-toggle">后处理（暗角 / 颗粒）</label>
+        <span class="switch">
+          <input type="checkbox" id="post-toggle" checked />
+          <span class="knob"></span>
+        </span>
+      </div>
+      <div class="row no-color">
+        <label for="exposure">曝光</label>
+        <input type="range" id="exposure" min="0.2" max="2.5" step="0.05" value="1" />
+        <span class="val" id="exposure-val">1.00</span>
+      </div>
+      <button id="export-btn" class="btn-primary">📷 导出 4K 透明 PNG</button>
+    </div>
+
+    <div class="section">
+      <h2>模型 · 性能 Model</h2>
+      <dl class="info-grid">
+        <dt>名称</dt><dd id="info-name">—</dd>
+        <dt>三角面</dt><dd id="info-tris">—</dd>
+        <dt>顶点</dt><dd id="info-verts">—</dd>
+        <dt>原始尺寸</dt><dd id="info-dims">—</dd>
+        <dt>展示尺寸</dt><dd id="info-display-dims">—</dd>
+        <dt>材质贴图</dt><dd id="info-mat">—</dd>
+        <dt>帧率</dt><dd id="info-fps">—</dd>
+      </dl>
+      <p class="kbd-hint">快捷键：<kbd>1</kbd>–<kbd>4</kbd> 材质 · <kbd>F</kbd> 复位 · <kbd>空格</kbd> 转台 · 双击复位视角</p>
+    </div>
+
+    <div class="section" id="analysis-section">
+      <h2>AI 体检 Quality</h2>
+      <div class="analysis-controls">
+        <select id="analysis-scene" aria-label="目标场景">
+          <option value="mobile">移动端</option>
+          <option value="web_3d">Web 3D</option>
+          <option value="game_assets">游戏资产</option>
+          <option value="ecommerce">电商展示</option>
+        </select>
+        <button id="analysis-run" class="chip" disabled>开始检测</button>
+      </div>
+      <div id="analysis-status" class="analysis-status"></div>
+      <div id="analysis-report" class="analysis-report" hidden></div>
+    </div>
+  </aside>
+
+  <div id="drop-overlay">
+    <div class="icon">📦</div>
+    <div class="big">松开以载入模型</div>
+    <div class="small">支持 .glb 单文件，或 .gltf + .bin + 贴图 多文件一起拖入</div>
+  </div>
+
+  <div id="loading"><div class="spinner"></div></div>
+  <div id="toast"></div>
+  <div id="webgl-fallback">
+    <div class="card glass">
+      <h2>⚠️ 当前环境不支持 WebGL</h2>
+      <p>3D 视口无法启动。请尝试：启用浏览器的硬件加速、更新显卡驱动，或更换现代浏览器（Chrome / Edge / Firefox）。</p>
+      <code id="webgl-error"></code>
+    </div>
+  </div>
+  <input type="file" id="file-input" accept=".glb,.gltf,.bin,.png,.jpg,.jpeg,.webp" multiple hidden />
+
+</body>
+</html>
