@@ -200,22 +200,21 @@
     @keyframes spin { to { transform: rotate(360deg); } }
 
     /* ---------- AI 体检 ---------- */
-    .analysis-controls { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 10px; }
-    .analysis-controls select {
+    .analysis-controls { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .scene-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .scene-option {
       appearance: none; border: 1px solid rgba(255,255,255,.12); border-radius: 9px;
-      background-color: rgba(255,255,255,.05); color: var(--text); font-family: inherit;
-      font-size: 12px; padding: 8px 28px 8px 10px; width: 100%; cursor: pointer;
-      color-scheme: dark;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23e8ecf2' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
-      background-repeat: no-repeat; background-position: right 9px center;
+      background: rgba(255,255,255,.05); color: var(--text); font-family: inherit;
+      font-size: 12px; padding: 8px 6px; cursor: pointer; text-align: center;
+      transition: all .16s ease;
     }
-    .analysis-controls select option {
-      background: #0f121a; color: #e8ecf2;
+    .scene-option:hover { border-color: rgba(94,225,255,.4); background: rgba(94,225,255,.1); }
+    .scene-option.active {
+      color: #04101c; border-color: transparent; font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 14px rgba(94,225,255,.3);
     }
-    .analysis-controls select:focus {
-      outline: 1px solid rgba(94,225,255,.65); outline-offset: 1px;
-    }
-    .analysis-controls .chip { padding: 8px 12px; }
+    .analysis-controls .chip { width: 100%; padding: 9px 12px; }
     .analysis-controls .chip:disabled { opacity: .45; cursor: not-allowed; }
     .analysis-status { font-size: 12px; line-height: 1.7; color: var(--text-dim); margin: 8px 0; }
     .analysis-status.error { color: #ffb4b4; }
@@ -255,7 +254,7 @@
       #panel { top: auto; height: 44vh; width: calc(100vw - 28px); }
     }
   </style>
-  <script type="module" crossorigin src="./assets/index-lUho5sO3.js"></script>
+  <script type="module" crossorigin src="./assets/index-a2VD_Kkk.js"></script>
 </head>
 <body>
   <canvas id="viewport"></canvas>
@@ -362,12 +361,12 @@
     <div class="section" id="analysis-section">
       <h2>AI 体检 Quality</h2>
       <div class="analysis-controls">
-        <select id="analysis-scene" aria-label="目标场景">
-          <option value="mobile">移动端</option>
-          <option value="web_3d">Web 3D</option>
-          <option value="game_assets">游戏资产</option>
-          <option value="ecommerce">电商展示</option>
-        </select>
+        <div class="scene-picker" id="analysis-scene" role="radiogroup" aria-label="目标场景">
+          <button type="button" class="scene-option active" data-scene="mobile">移动端</button>
+          <button type="button" class="scene-option" data-scene="web_3d">Web 3D</button>
+          <button type="button" class="scene-option" data-scene="game_assets">游戏资产</button>
+          <button type="button" class="scene-option" data-scene="ecommerce">电商展示</button>
+        </div>
         <button id="analysis-run" class="chip" disabled>开始检测</button>
       </div>
       <div id="analysis-status" class="analysis-status"></div>
