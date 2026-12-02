@@ -13,10 +13,11 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Model Inspector · 3D 模型检视器" />
   <meta property="og:description" content="Three.js + Vite 的交互式 WebGL 模型检视器：三点布光、程序化展台、PBR 检视、拖拽载入 glb/gltf、4K 透明背景导出、零外部资源离线可用。" />
-  <meta property="og:url" content="https://yangfanwudi.github.io/model-inspector-site/" />
-  <meta property="og:image" content="https://yangfanwudi.github.io/model-inspector-site/assets/screenshot.png" />
-  <meta property="og:image:width" content="1280" />
-  <meta property="og:image:height" content="720" />
+  <meta property="og:url" content="https://model.vocabfan.online/" />
+  <meta property="og:image" content="https://model.vocabfan.online/assets/og-cover.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="zh_CN" />
   <meta property="og:locale:alternate" content="en_US" />
 
@@ -24,7 +25,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Model Inspector · 3D 模型检视器" />
   <meta name="twitter:description" content="Three.js + Vite 的交互式 WebGL 模型检视器：三点布光、程序化展台、PBR 检视、拖拽载入 glb/gltf、4K 透明背景导出。" />
-  <meta name="twitter:image" content="https://yangfanwudi.github.io/model-inspector-site/assets/screenshot.png" />
+  <meta name="twitter:image" content="https://model.vocabfan.online/assets/og-cover.jpg" />
 
   <script type="application/ld+json">
   {
@@ -47,8 +48,9 @@
       --panel: rgba(15, 18, 26, 0.55);
       --border: rgba(255, 255, 255, 0.09);
       --text: #e8ecf2;
-      --dim: rgba(232, 236, 242, 0.58);
-      --dimmer: rgba(232, 236, 242, 0.40);
+      /* 正文辅助色按 WCAG AA 4.5:1 校准（背景 #05070a 上实测 ≥4.5） */
+      --dim: rgba(232, 236, 242, 0.72);
+      --dimmer: rgba(232, 236, 242, 0.62);
       --accent: #5ee1ff;
       --accent-2: #8b7bff;
       --mono: ui-monospace, "Cascadia Code", Consolas, "JetBrains Mono", Menlo, monospace;
@@ -80,11 +82,11 @@
       border-bottom: 1px solid var(--border);
     }
     .header-inner { display: flex; align-items: center; gap: 28px; height: 64px; }
-    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--text); }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--text); padding: 7px 8px; margin: -7px -8px; min-height: 44px; }
     .brand svg { width: 30px; height: 30px; flex: none; filter: drop-shadow(0 0 10px rgba(94,225,255,.45)); }
     .brand-name { display: flex; flex-direction: column; line-height: 1.2; }
     .brand-name b { font-size: 15px; letter-spacing: 0.06em; }
-    .brand-name small { font-size: 10.5px; color: var(--dimmer); letter-spacing: 0.08em; }
+    .brand-name small { font-size: 10.5px; color: rgba(232, 236, 242, 0.62); letter-spacing: 0.08em; }
     .site-nav { display: flex; gap: 24px; margin-left: auto; }
     .site-nav a { color: var(--dim); text-decoration: none; font-size: 14px; transition: color 0.18s ease; }
     .site-nav a:hover { color: var(--accent); }
@@ -93,7 +95,7 @@
       font-size: 12.5px; font-weight: 600; letter-spacing: 0.04em;
       color: var(--accent); background: rgba(94, 225, 255, 0.08);
       border: 1px solid rgba(94, 225, 255, 0.32);
-      border-radius: 999px; padding: 6px 16px;
+      border-radius: 999px; padding: 9px 18px; min-height: 44px; min-width: 56px;
       transition: all 0.18s ease; white-space: nowrap;
     }
     .lang-btn:hover { background: rgba(94, 225, 255, 0.16); box-shadow: 0 0 16px rgba(94, 225, 255, 0.25); }
@@ -287,12 +289,13 @@
       padding: 18px 20px; overflow-x: auto;
       font-family: var(--mono); font-size: 0.865rem; line-height: 1.75; color: #cfe3ee;
     }
-    .code-block .cmt { color: rgba(140, 165, 190, 0.72); }
+    .code-block .cmt { color: rgba(168, 190, 210, 0.95); }
     .copy-btn {
-      position: absolute; top: 10px; right: 10px; z-index: 3;
+      position: absolute; top: 8px; right: 10px; z-index: 3;
       appearance: none; cursor: pointer; font-family: inherit;
-      font-size: 11.5px; color: var(--dim); background: rgba(10, 14, 20, 0.9);
-      border: 1px solid var(--border); border-radius: 8px; padding: 5px 12px;
+      font-size: 12px; color: rgba(232, 236, 242, 0.85); background: rgba(10, 14, 20, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 8px;
+      padding: 10px 16px; min-height: 44px;
       transition: all 0.18s ease;
     }
     .copy-btn:hover { color: var(--accent); border-color: rgba(94, 225, 255, 0.4); }
@@ -311,7 +314,7 @@
       padding: 24px 26px; overflow-x: auto;
       font-family: var(--mono); font-size: 0.84rem; line-height: 1.85; color: #c4d6e2;
     }
-    pre.tree .cmt { color: rgba(140, 165, 190, 0.75); }
+    pre.tree .cmt { color: rgba(168, 190, 210, 0.95); }
     pre.tree .hl { color: #9fe9ff; }
 
     /* ================= 已知限制 ================= */
@@ -331,8 +334,13 @@
       color: var(--dimmer); font-size: 0.92rem; letter-spacing: 0.03em;
     }
     .site-footer a { color: var(--dim); text-decoration: none; transition: color 0.18s ease; }
+    .site-footer p > a {
+      display: inline-block; text-decoration: underline; text-underline-offset: 3px;
+      padding: 12px 4px; margin: -12px -4px;
+    }
     .site-footer a:hover { color: var(--accent); }
     .site-footer .foot-links { margin: 8px 0 0; }
+    .site-footer .foot-disclaimer { margin: 8px 0 0; font-size: 0.82rem; color: rgba(232, 236, 242, 0.62); max-width: 44em; margin-left: auto; margin-right: auto; line-height: 1.7; }
 
     /* ================= 反馈悬浮按钮 ================= */
     .fab-feedback {
@@ -373,18 +381,23 @@
       .panel-shot img { height: 737px; }
       .kbd-list li { gap: 12px; }
     }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    a:focus, button:focus, input:focus, select:focus, textarea:focus, [tabindex]:focus {
+      outline: 2px solid var(--accent); outline-offset: 2px;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       * { transition: none !important; }
     }
   </style>
-  <link rel="canonical" href="https://yangfanwudi.github.io/model-inspector-site/">
+  <link rel="canonical" href="https://model.vocabfan.online/">
 </head>
 <body>
 
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="#top" aria-label="Model Inspector">
+      <a class="brand" href="#top" aria-label="Model Inspector · 3D 数字资产与模型检视器">
         <svg viewBox="0 0 64 64" aria-hidden="true">
           <path d="M32 12 50 22v20L32 52 14 42V22z" fill="none" stroke="#5ee1ff" stroke-width="3"/>
           <path d="M32 12v20M32 32 14 22m18 10 18-10M32 32v20" stroke="#8b7bff" stroke-width="3" fill="none"/>
@@ -398,6 +411,7 @@
         </span>
       </a>
       <nav class="site-nav" aria-label="页面导航 / Site navigation">
+        <a href="#who"><span data-lang="zh">适合谁</span><span data-lang="en">Who it's for</span></a>
         <a href="#features"><span data-lang="zh">特性</span><span data-lang="en">Features</span></a>
         <a href="app/"><span data-lang="zh">在线体验</span><span data-lang="en">Live demo</span></a>
         <a href="#controls"><span data-lang="zh">操作</span><span data-lang="en">Controls</span></a>
@@ -405,7 +419,7 @@
         <a href="#tech"><span data-lang="zh">技术</span><span data-lang="en">Tech</span></a>
         <a href="#structure"><span data-lang="zh">结构</span><span data-lang="en">Structure</span></a>
       </nav>
-      <button class="lang-btn" id="lang-toggle" type="button" onclick="switchLang()" aria-label="切换语言 / Switch language">
+      <button class="lang-btn" id="lang-toggle" type="button" onclick="switchLang()" aria-label="切换语言：当前中文，点击切换到 EN / Switch language: current Chinese, tap for EN">
         <span data-lang="zh">EN</span>
         <span data-lang="en">中文</span>
       </button>
@@ -452,8 +466,11 @@
           </div>
           <figure class="hero-shot">
             <div class="shot-frame">
-              <img src="assets/screenshot.png" width="1280" height="720"
-                   alt="Model Inspector 运行截图：金红双色金属环形结悬于发光的程序化展台上方，右侧为磨砂玻璃控制面板 / Model Inspector screenshot: a gold-red metal torus knot floats above the glowing procedural pedestal, glass control panel on the right" />
+              <picture>
+                <source type="image/webp" srcset="assets/screenshot.webp" />
+                <img src="assets/screenshot.png" width="1280" height="720" fetchpriority="high"
+                     alt="Model Inspector 运行截图：金红双色金属环形结悬于发光的程序化展台上方，右侧为磨砂玻璃控制面板 / Model Inspector screenshot: a gold-red metal torus knot floats above the glowing procedural pedestal, glass control panel on the right" />
+              </picture>
             </div>
             <figcaption>
               <span data-lang="zh">实际运行画面（1280 × 720）：默认样例「金红双色金属环形结」与脉动辉光展台</span>
@@ -480,6 +497,50 @@
             <span><span data-lang="zh">外部贴图与网络请求，全部程序化生成</span><span data-lang="en">External textures or network requests — all procedural</span></span>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- ============ 适合谁 ============ -->
+    <section id="who" aria-labelledby="who-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Who It's For</p>
+          <h2 id="who-title">
+            <span data-lang="zh">适合谁用</span>
+            <span data-lang="en">Who it's for</span>
+          </h2>
+          <p class="lead">
+            <span data-lang="zh">目标用户：不需要建模软件全家桶、只想把一个模型「看清楚」的人。</span>
+            <span data-lang="en">Target users: anyone who just needs to see one model clearly — not a full DCC toolchain.</span>
+          </p>
+        </div>
+        <div class="feature-grid">
+          <article class="card">
+            <h3><span data-lang="zh">3D 素材买家与甲方</span><span data-lang="en">Asset buyers &amp; clients</span></h3>
+            <p>
+              <span data-lang="zh">下载了 <code>.glb / .gltf</code> 素材（Sketchfab、游戏资产、AI 生成模型），想在购买或验收前先在统一布光下看清楚材质、拓扑与轮廓。</span>
+              <span data-lang="en">You've downloaded <code>.glb / .gltf</code> assets (Sketchfab, game props, AI-generated models) and want to inspect materials, topology and silhouette under consistent lighting before buying or accepting them.</span>
+            </p>
+          </article>
+          <article class="card">
+            <h3><span data-lang="zh">前端 / 游戏开发者</span><span data-lang="en">Frontend &amp; game developers</span></h3>
+            <p>
+              <span data-lang="zh">需要快速验证一个模型在浏览器里「长什么样」：三角面数、顶点数、包围盒尺寸一目了然，还能一键导出 4K 透明底图放进文档或演示。</span>
+              <span data-lang="en">You need to check what a model looks like in the browser: triangle / vertex counts and bounding-box size at a glance, plus one-click 4K transparent PNGs for docs and demos.</span>
+            </p>
+          </article>
+          <article class="card">
+            <h3><span data-lang="zh">教师与学生 · 3D 爱好者</span><span data-lang="en">Teachers, students &amp; hobbyists</span></h3>
+            <p>
+              <span data-lang="zh">不需要安装 Blender，双击网页就能看、能转、能截图；支持 A-Frame 教学演示或课堂讲解布光与 PBR 概念时当辅助工具。</span>
+              <span data-lang="en">No Blender install needed — open the page, rotate and screenshot. A handy sidekick for classroom demos of lighting and PBR concepts.</span>
+            </p>
+          </article>
+        </div>
+        <p class="lead" style="margin-top: 18px;">
+          <span data-lang="zh">不适合谁：需要编辑模型、烘焙贴图、动画制作的专业流程——那是 Blender / Maya 的工作，本工具只负责「检视」。</span>
+          <span data-lang="en">Not for: editing, texture baking or animation pipelines — that's Blender / Maya territory. This tool only inspects.</span>
+        </p>
       </div>
     </section>
 
@@ -607,9 +668,12 @@
 
         <div class="controls-grid">
           <figure class="panel-shot">
-            <img src="assets/screenshot.png" width="1280" height="720"
-                 alt="控制面板局部：视角、材料、灯光、转台、渲染与模型信息分区 / Control panel detail: view, material, lighting, turntable, render and model-info sections"
-                 loading="lazy" />
+            <picture>
+              <source type="image/webp" srcset="assets/screenshot.webp" />
+              <img src="assets/screenshot.png" width="1280" height="720"
+                   alt="控制面板局部：视角、材料、灯光、转台、渲染与模型信息分区 / Control panel detail: view, material, lighting, turntable, render and model-info sections"
+                   loading="lazy" />
+            </picture>
             <figcaption>
               <span data-lang="zh">右侧控制面板（运行截图局部）：视角 / 材料 / 灯光 / 转台 / 渲染 / 模型信息</span>
               <span data-lang="en">The right-side control panel (cropped from the live screenshot): views / material / lighting / turntable / render / model info</span>
@@ -876,7 +940,11 @@ npm run preview   <span class="cmt"># Preview the build locally</span></pre>
 
   <footer class="site-footer">
     <div class="container">
-      <p>Made with AI · 2026</p>
+      <p>© 2026 Model Inspector · <a href="https://github.com/yangfanwudi/model-inspector-site/blob/main/LICENSE" rel="noopener">MIT License</a> · 用 AI 辅助构建（Made with AI）</p>
+      <p class="foot-disclaimer">
+        <span data-lang="zh">本站展示的模型渲染截图均为本工程实时渲染生成；拖入检视的模型文件仅在你的浏览器本地解析，不会上传。</span>
+        <span data-lang="en">Render screenshots on this site are generated live by the project itself; model files you drop in are parsed locally in your browser and never uploaded.</span>
+      </p>
       <p class="foot-links">
         <a href="feedback.html">
           <span data-lang="zh">反馈 Feedback</span>
@@ -885,10 +953,10 @@ npm run preview   <span class="cmt"># Preview the build locally</span></pre>
       </p>
     </div>
     <style>
-    .xfl{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem 1rem;margin:.8rem 0 0;padding:0;font-size:.85rem;line-height:1.7}
-    .xfl a{color:inherit;opacity:.78;text-decoration:none;border-bottom:1px solid currentColor}
-    .xfl a:hover,.xfl a:focus-visible{opacity:1}
-    @media(max-width:420px){.xfl{font-size:.78rem;gap:.3rem .8rem}}
+    .xfl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.35rem .4rem;margin:.8rem 0 0;padding:0;font-size:.85rem;line-height:1.7}
+    .xfl a{color:rgba(232,236,242,.78);opacity:1;text-decoration:none;border-bottom:1px solid currentColor;padding:.5rem .7rem;min-height:44px;display:inline-flex;align-items:center}
+    .xfl a:hover,.xfl a:focus-visible{color:var(--accent)}
+    @media(max-width:420px){.xfl{font-size:.8rem;gap:.3rem .2rem}}
   </style>
   <nav class="xfl" aria-label="关于与更多作品 / About and more">
     <a href="about.html"><span data-lang="zh">关于</span><span data-lang="en">About</span></a>
